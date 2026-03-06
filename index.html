@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ============================================
+       AI STUDY PLANNER - Main HTML File
+       This file sets up the structure/layout of
+       the app. Think of it as the "skeleton".
+  ============================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Planner 📚</title>
+
+  <!-- Link to our CSS file for styling -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Google Fonts: Syne (headings) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ============================================
+       HEADER / TOP BAR
+       Shows the app name and a motivational quote
+  ============================================ -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo-icon">🎓</span>
+      <h1 class="logo-text">Study Planner</h1>
+    </div>
+    <p class="header-quote" id="quoteText">Loading quote...</p>
+  </header>
+
+  <!-- ============================================
+       MAIN CONTENT WRAPPER
+       Everything inside here sits in the page body
+  ============================================ -->
+  <main class="main-wrapper">
+
+    <!-- ---- STATS BAR (top summary row) ---- -->
+    <section class="stats-bar">
+      <!-- Each "stat-card" shows one number summary -->
+      <div class="stat-card">
+        <span class="stat-number" id="totalTasks">0</span>
+        <span class="stat-label">Total Tasks</span>
+      </div>
+      <div class="stat-card accent-green">
+        <span class="stat-number" id="doneTasks">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-card accent-yellow">
+        <span class="stat-number" id="pendingTasks">0</span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-card accent-red">
+        <span class="stat-number" id="overdueTasks">0</span>
+        <span class="stat-label">Overdue</span>
+      </div>
+    </section>
+
+    <!-- ============================================
+         TWO-COLUMN LAYOUT
+         Left = Add Subject & Task Form
+         Right = Dashboard with task cards
+    ============================================ -->
+    <div class="layout-grid">
+
+      <!-- ---- LEFT PANEL: ADD SUBJECT & TASK ---- -->
+      <aside class="left-panel">
+
+        <!-- == ADD SUBJECT SECTION == -->
+        <div class="panel-card">
+          <h2 class="panel-title">📖 Add Subject</h2>
+
+          <!-- Input for subject name -->
+          <div class="form-group">
+            <label for="subjectName">Subject Name</label>
+            <input
+              type="text"
+              id="subjectName"
+              placeholder="e.g. Mathematics"
+              maxlength="40"
+            />
+          </div>
+
+          <!-- Color picker so each subject gets a unique color tag -->
+          <div class="form-group">
+            <label for="subjectColor">Subject Color</label>
+            <input type="color" id="subjectColor" value="#6c63ff" />
+          </div>
+
+          <!-- Button to add the subject -->
+          <button class="btn btn-primary" onclick="addSubject()">
+            ＋ Add Subject
+          </button>
+        </div>
+
+        <!-- == ADD TASK SECTION == -->
+        <div class="panel-card">
+          <h2 class="panel-title">✏️ Add Task</h2>
+
+          <!-- Dropdown to pick which subject this task belongs to -->
+          <div class="form-group">
+            <label for="taskSubject">Subject</label>
+            <select id="taskSubject">
+              <option value="">-- Select Subject --</option>
+              <!-- Options are added dynamically by JavaScript -->
+            </select>
+          </div>
+
+          <!-- Input for the task description -->
+          <div class="form-group">
+            <label for="taskName">Task Description</label>
+            <input
+              type="text"
+              id="taskName"
+              placeholder="e.g. Solve Chapter 5 exercises"
+              maxlength="80"
+            />
+          </div>
+
+          <!-- Deadline date picker -->
+          <div class="form-group">
+            <label for="taskDeadline">Deadline</label>
+            <input type="date" id="taskDeadline" />
+          </div>
+
+          <!-- Priority selector -->
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+
+          <!-- Button to add the task -->
+          <button class="btn btn-primary" onclick="addTask()">
+            ＋ Add Task
+          </button>
+        </div>
+
+        <!-- == SUBJECT LIST (mini list in sidebar) == -->
+        <div class="panel-card">
+          <h2 class="panel-title">🗂️ My Subjects</h2>
+          <!-- Subjects appear here dynamically -->
+          <ul class="subject-list" id="subjectList">
+            <li class="empty-hint">No subjects yet. Add one above!</li>
+          </ul>
+        </div>
+
+      </aside>
+
+      <!-- ---- RIGHT PANEL: TASK DASHBOARD ---- -->
+      <section class="right-panel">
+
+        <!-- Top bar of dashboard: title + filter -->
+        <div class="dashboard-top">
+          <h2 class="dashboard-title">📋 Task Dashboard</h2>
+
+          <!-- Filter buttons to show All / Pending / Completed -->
+          <div class="filter-group">
+            <button class="filter-btn active" onclick="filterTasks('all', this)">All</button>
+            <button class="filter-btn" onclick="filterTasks('pending', this)">Pending</button>
+            <button class="filter-btn" onclick="filterTasks('completed', this)">Completed</button>
+            <button class="filter-btn" onclick="filterTasks('overdue', this)">Overdue</button>
+          </div>
+        </div>
+
+        <!-- Search bar to find tasks quickly -->
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search tasks..."
+            oninput="renderTasks()"
+          />
+        </div>
+
+        <!-- The grid where task cards are displayed -->
+        <!-- Cards are added here dynamically by JavaScript -->
+        <div class="task-grid" id="taskGrid">
+          <!-- Empty state shown when no tasks exist -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">📝</div>
+            <p>No tasks yet! Add a subject and task to get started.</p>
+          </div>
+        </div>
+
+      </section>
+    </div><!-- end layout-grid -->
+
+  </main><!-- end main-wrapper -->
+
+  <!-- ============================================
+       TOAST NOTIFICATION
+       Small popup message shown when user does actions
+  ============================================ -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Link to our JavaScript file (must come AFTER the HTML) -->
+  <script src="script.js"></script>
+
+</body>
+</html>
